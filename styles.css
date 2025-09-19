@@ -1,0 +1,537 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Arial', sans-serif;
+    /* Use project background image */
+    background-image: url('background2.jpg');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    color: #e6ecff;
+}
+
+/* Structure and layout coordination enhancement */
+.container { max-width: 960px; padding: 28px 28px 18px; }
+.controls { margin-bottom: 20px; }
+.scale-container { position: relative; height: 420px; width: 860px; margin: 8px 0 4px; }
+.scale { position: relative; width: 100%; height: 100%; }
+.scale { 
+    --pan-img-top: 18%;
+    --pan-zone-top: 12%;
+}
+
+/* Control area */
+.controls {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+#start-btn, #finish-btn {
+    padding: 10px 24px;
+    font-size: 16px;
+    font-weight: 600;
+    border: none;
+    border-radius: 999px;
+    color: #fff;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.12);
+}
+
+#start-btn { background: linear-gradient(135deg, #4CAF50, #2e7d32); }
+#start-btn:hover { transform: translateY(-1px); box-shadow: 0 10px 20px rgba(76, 175, 80, 0.35); }
+#start-btn:disabled { background: #9e9e9e; cursor: not-allowed; box-shadow: none; }
+
+#finish-btn { background: linear-gradient(135deg, #2196F3, #1565c0); }
+#finish-btn:hover { transform: translateY(-1px); box-shadow: 0 10px 20px rgba(33, 150, 243, 0.35); }
+
+/* Anime style enhancement: Libra visual (interactive containers still preserved) */
+.scale-beam {
+    position: absolute;
+    top: 40%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 70%;
+    height: 24px;
+    background: linear-gradient(180deg, #f7d26b 0%, #e0a93a 60%, #c38321 100%);
+    border-radius: 20px;
+    transform-origin: center;
+    transition: transform 0.5s;
+    box-shadow: 0 8px 18px rgba(0,0,0,0.12), inset 0 2px 0 rgba(255,255,255,0.7), inset 0 -4px 10px rgba(0,0,0,0.25);
+}
+/* 顶部高光弧线与端部小圆环 */
+.scale-beam::before {
+    content: '';
+    position: absolute;
+    inset: 2px 8px auto 8px;
+    height: 10px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.8), rgba(255,255,255,0));
+    border-radius: 999px;
+    top: 3px;
+    pointer-events: none;
+}
+.scale-beam::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 18px;
+    height: 18px;
+    background: radial-gradient(circle at 40% 35%, #fbe39a, #e0a93a);
+    border: 3px solid #a86a1a;
+    border-radius: 50%;
+    box-shadow: inset 0 2px 0 rgba(255,255,255,0.8);
+}
+/* Small rings at both ends */
+.scale-beam .end-ring-left, .scale-beam .end-ring-right { display: none; }
+.scale-beam::marker { display: none; }
+/* Use pseudo-elements to draw end rings */
+.scale-beam:before, .scale-beam:after { pointer-events: none; }
+
+/* Pointer (currently hidden, structure preserved only) */
+.scale-pointer { display: none; }
+
+/* New layered image styles */
+.scale-center-image {
+    position: absolute;
+    top: 90%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 52%;
+    height: auto;
+    max-width: 280px;
+    pointer-events: none;
+    z-index: 1;
+    filter: drop-shadow(0 10px 24px rgba(0,0,0,0.35));
+}
+
+.pan-left-img{
+    position: absolute;
+    width: 200px; /* 需根据素材微调 */
+    height: auto;
+    pointer-events: none;
+    z-index: 2; /* 高于中心主体，低于交互层 */
+    will-change: transform;
+    left: 220px;
+    top: 10px;
+}
+
+.pan-right-img {
+    position: absolute;
+    width: 200px; /* 需根据素材微调 */
+    height: auto;
+    pointer-events: none;
+    z-index: 2; /* 高于中心主体，低于交互层 */
+    will-change: transform;
+    left: 470px;
+}
+/* 初始粗略定位（请根据实际素材比例再微调 left/top/right） */
+
+
+
+/* Pan overlay area (interactive containers) */
+.scale-left-pan, .scale-right-pan {
+    position: absolute;
+    top: var(--pan-zone-top, 38%);
+    width: 180px;
+    height: 28px;
+    background: transparent;
+    border-radius: 999px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: transform 0.5s;
+}
+.scale-left-pan { left: 30%; }
+.scale-right-pan { right: 30%; }
+
+/* Pan content area */
+.pan-content {
+    position: absolute;
+    top: 0;
+    width: 160px;
+    height: 120px;
+    background: transparent;
+    border: none;
+    border-radius: 14px;
+    display: block; /* 让子元素绝对定位重叠 */
+    padding: 0;
+    z-index: 5; /* 确保位于秤盘图之上 */
+}
+
+/* Stand wood grain more intense */
+.scale-stand {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 48px;
+    height: 168px;
+    background: linear-gradient(180deg, #b57f3b, #8a5a23 60%, #6d4519 100%);
+    border-radius: 12px 12px 0 0;
+    box-shadow: inset 0 2px 0 rgba(255,255,255,0.5), inset 0 -6px 12px rgba(0,0,0,0.28), 0 18px 28px rgba(0,0,0,0.12);
+}
+.scale-stand:after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 160px;
+    height: 26px;
+    background: linear-gradient(180deg, #b57f3b, #8a5a23 70%, #5a3613 100%);
+    border-radius: 12px;
+    box-shadow: inset 0 2px 0 rgba(255,255,255,0.55), inset 0 -6px 12px rgba(0,0,0,0.28);
+}
+
+/* Weight styles */
+.weights-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+    justify-items: center;
+    gap: 12px 24px;
+    margin-top: 6px;
+}
+
+.weights-left, .weights-right { width: 100%; display: flex; justify-content: center; gap: 14px; }
+
+.weight {
+    --size: 56px; /* base size, will be overwritten by weight */
+    width: var(--size);
+    height: var(--size);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #fff;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    user-select: none;
+    transition: transform 0.2s, box-shadow 0.2s, filter 0.2s;
+    position: relative;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.12), inset 0 2px 0 rgba(255,255,255,0.4);
+}
+
+.weight::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(180deg, rgba(255,255,255,0.25), transparent 60%);
+    pointer-events: none;
+}
+
+.weight:hover {
+    transform: translateY(-2px) scale(1.03);
+    filter: brightness(1.05);
+    box-shadow: 0 14px 26px rgba(0,0,0,0.16), inset 0 2px 0 rgba(255,255,255,0.45);
+}
+
+.weight.used { opacity: 0.5; cursor: not-allowed; filter: grayscale(0.25); }
+
+/* 形状与尺寸（10/20/30/40） */
+.weight[data-weight="10"] {
+    --size: 40px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 25%, #ffd27a, #f39c12);
+}
+.weight[data-weight="20"] {
+    --size: 48px;
+    border-radius: 16px;
+    background: radial-gradient(circle at 30% 25%, #9ad0ff, #2980b9);
+}
+.weight[data-weight="30"] {
+    --size: 56px;
+    background: radial-gradient(circle at 30% 25%, #b0e0a8, #27ae60);
+    clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+}
+.weight[data-weight="40"] {
+    --size: 64px;
+    background: radial-gradient(circle at 30% 25%, #d6b4ff, #8e44ad);
+    clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);
+}
+
+/* 上盘副本（缩小比例并继承形状） */
+.weight-on-pan {
+    --scale: 0.5; /* general shrink for pan */
+    width: calc(var(--size, 56px) * var(--scale));
+    height: calc(var(--size, 56px) * var(--scale));
+    font-size: 12px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 4px;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 6px 14px rgba(0,0,0,0.14), inset 0 2px 0 rgba(255,255,255,0.35);
+}
+
+.weight-on-pan:hover { transform: scale(1.1); z-index: 10; }
+
+/* Result animation */
+.result-animation {
+    height: 100px;
+    margin-top: 8px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 20px;
+    font-weight: 800;
+    color: #333;
+    opacity: 0;
+} 
+
+/* Video overlay styles */
+.video-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    backdrop-filter: blur(2px);
+}
+.video-overlay.show { display: flex; }
+
+.video-dialog {
+    position: relative;
+    width: min(92vw, 880px);
+    max-height: 90vh;
+}
+#result-video {
+    width: 100%;
+    height: auto;
+    max-height: 80vh;
+    background: #000;
+    border-radius: 12px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+}
+.video-close {
+    position: absolute;
+    top: -12px;
+    right: -12px;
+    width: 36px;
+    height: 36px;
+    border: none;
+    border-radius: 50%;
+    background: #ffffff;
+    color: #333;
+    font-size: 22px;
+    line-height: 36px;
+    cursor: pointer;
+    box-shadow: 0 6px 14px rgba(0,0,0,0.2);
+}
+.video-close:hover { filter: brightness(0.95); } 
+
+/* 隐藏原先CSS绘制的多余装饰，保留容器 */
+.scale-beam { background: transparent; box-shadow: none; }
+
+/* 基座完全隐藏（由中心图替代） */
+.scale-stand, .scale-stand:after { display: none !important; }
+
+/* 砝码与其它样式原样保留（下略，保持现有定义） */
+/* 指针替换为圆帽（动漫风格） */
+.scale-pointer {
+    position: absolute;
+    top: -32px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 36px;
+    height: 36px;
+    background: linear-gradient(180deg, #f7d26b, #e0a93a);
+    border-radius: 50%;
+    box-shadow: inset 0 2px 0 rgba(255,255,255,0.85), 0 6px 12px rgba(0,0,0,0.18);
+}
+
+/* 秤盘：碗状外形与边缘（保持定义以便响应式，但已通过最终覆盖隐藏外观） */
+.scale-left-pan, .scale-right-pan {
+    position: absolute;
+    top: 50%; /* move up to align with image bowls */
+    width: 180px;
+    height: 28px;
+    background: linear-gradient(180deg, #f7d26b, #e0a93a);
+    border-radius: 999px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: transform 0.5s;
+    box-shadow: 0 8px 18px rgba(0,0,0,0.12), inset 0 2px 0 rgba(255,255,255,0.75), inset 0 -4px 10px rgba(0,0,0,0.25);
+}
+/* 碗的深度与轮廓 */
+.scale-left-pan::before, .scale-right-pan::before {
+    content: '';
+    position: absolute;
+    bottom: -18px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 180px;
+    height: 34px;
+    background: radial-gradient(ellipse at 50% 30%, rgba(255,217,127,0.95) 0%, rgba(228,170,61,0.9) 60%, rgba(184,117,32,0.85) 100%);
+    border-radius: 0 0 120px 120px / 0 0 60px 60px;
+    box-shadow: 0 8px 16px rgba(0,0,0,0.14), inset 0 6px 8px rgba(255,255,255,0.42);
+}
+/* 碗口高光 */
+.scale-left-pan::after, .scale-right-pan::after {
+    content: '';
+    position: absolute;
+    top: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 148px;
+    height: 8px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.9), rgba(255,255,255,0));
+    border-radius: 999px;
+}
+
+/* Pan overlay zones refined for visibility over image */
+.pan-content {
+    top: 0;
+    width: 160px;
+    height: 120px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 14px;
+    z-index: 3;
+}
+
+/* Ensure foreground text remains readable on dark background */
+.controls button { color: #fff; }
+
+/* Responsive: Compress size and arrange weights vertically on narrow screens */
+@media (max-width: 720px) {
+  .container { max-width: 92vw; padding: 18px; }
+  .scale-container { height: 360px; width: 92vw; }
+  .scale-beam { top: 42%; width: 78%; height: 20px; }
+  .scale-left-pan, .scale-right-pan { top: 58%; width: 130px; }
+  .pan-content { width: 120px; height: 96px; }
+  .weights-container { grid-template-columns: 1fr; gap: 10px; }
+  .weights-left, .weights-right { justify-content: center; }
+  .weight[data-weight="10"] { --size: 36px; }
+  .weight[data-weight="20"] { --size: 42px; }
+  .weight[data-weight="30"] { --size: 48px; }
+  .weight[data-weight="40"] { --size: 54px; }
+  .weight-on-pan { --scale: 0.48; }
+} 
+
+/* Hide drop zones completely (override any late rules) */
+.scale .pan-content { background: transparent !important; border: none !important; box-shadow: none !important; outline: none !important; } 
+
+/* Remove golden base under the stand (pill-shaped bar) */
+.scale-stand, .scale-stand:after { display: none !important; }
+
+/* Final overrides: keep CSS-drawn bowls invisible, use only as interaction containers */
+.scale-left-pan, .scale-right-pan { background: transparent !important; box-shadow: none !important; }
+.scale-left-pan::before, .scale-left-pan::after, .scale-right-pan::before, .scale-right-pan::after { display: none !important; } 
+/* Ensure pan drop-zones vertical alignment override (handles earlier duplicate rule) */
+.scale-left-pan, .scale-right-pan { top: calc(var(--pan-zone-top, 38%) - 20px) !important; } 
+
+/* Remove white horizontal bar drawn by beam pseudo elements */
+.scale-beam::before, .scale-beam::after { display: none !important; }
+
+/* Raise both pan images and drop zones by extra 10px */
+
+.scale-left-pan, .scale-right-pan { top: calc(var(--pan-zone-top, 38%) - 80px) !important; } 
+
+/* Move pans 40px closer to center (images and drop zones) */
+
+
+
+
+/* Horizontal fine-tune: shift placed weights slightly outward */
+#left-pan { transform: translateX(-40px); }
+#right-pan { transform: translateX(40px); } 
+
+/* Ensure pan drop zones and their contents appear above pan images */
+.scale-left-pan, .scale-right-pan { z-index: 50 !important; position: absolute; }
+.scale .pan-content { z-index: 60 !important; }
+.scale .pan-content .weight-on-pan { z-index: 100 !important; }
+
+/* Place controls on the right side in a vertical stack */
+.controls {
+    position: fixed;
+    right: 154px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 12px;
+    margin: 0;
+    z-index: 200;
+}
+
+/* Make buttons consistent width for a tidy column */
+#start-btn, #finish-btn { min-width: 136px; }
+
+/* Use custom images for weights by side */
+.weight[data-side="left"],
+.weight-on-pan[data-side="left"] {
+    background-image: url('heart.jpg') !important;
+    background-size: cover !important;
+    background-position: center !important;
+    background-repeat: no-repeat !important;
+    background-color: transparent !important;
+    clip-path: none !important;
+    border-radius: 12px !important;
+    color: transparent !important;
+    text-shadow: none !important;
+    transform: rotate(270deg) !important;
+    font-size: 10px !important;
+    font-weight: bold !important;
+    text-align: center !important;
+    line-height: 1.2 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    padding-bottom: 2px !important;
+}
+
+.weight[data-side="left"]::after,
+.weight-on-pan[data-side="left"]::after {
+    content: attr(data-weight) 'g' !important;
+    position: absolute !important;
+    bottom: 30px !important;
+    left: 50% !important;
+    transform: translateX(-50%) rotate(90deg) !important;
+    color: #fff !important;
+    font-size: 10px !important;
+    font-weight: bold !important;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.8) !important;
+    white-space: nowrap !important;
+}
+.weight[data-side="right"],
+.weight-on-pan[data-side="right"] {
+    background-image: url('star.jpg') !important;
+    background-size: cover !important;
+    background-position: center !important;
+    background-repeat: no-repeat !important;
+    background-color: transparent !important;
+    clip-path: none !important;
+    border-radius: 12px !important;
+    color: #fff !important;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.8) !important;
+    font-size: 10px !important;
+    font-weight: bold !important;
+    text-align: center !important;
+    line-height: 1.2 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    padding-bottom: 20px !important;
+} 

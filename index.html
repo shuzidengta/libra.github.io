@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Libra Balance Game</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <div class="controls">
+            <button id="start-btn">Start Placing</button>
+            <button id="finish-btn">Finish Placing Weights</button>
+        </div>
+        
+        <div class="scale-container">
+            <div class="scale">
+                <div class="scale-beam">
+                    <!-- Center main image (replacing original static image) -->
+                    <img src="image_Libra_center.png" alt="Libra Center" class="scale-center-image">
+                    <div class="scale-pointer"></div>
+                </div>
+                <!-- Left and right pan layered images (synchronized with overlay movement) -->
+                <img src="image_Libra_left.png" alt="Libra Left Pan" class="pan-left-img">
+                <img src="image_Libra_right.png" alt="Libra Right Pan" class="pan-right-img">
+                <div class="scale-left-pan">
+                    <div class="pan-content" id="left-pan"></div>
+                </div>
+                <div class="scale-right-pan">
+                    <div class="pan-content" id="right-pan"></div>
+                </div>
+                <div class="scale-stand"></div>
+            </div>
+        </div>
+        
+        <div class="weights-container">
+            <div class="weights-left">
+                <div class="weight" data-weight="10" data-side="left">10g</div>
+                <div class="weight" data-weight="20" data-side="left">20g</div>
+                <div class="weight" data-weight="30" data-side="left">30g</div>
+                <div class="weight" data-weight="40" data-side="left">40g</div>
+            </div>
+            <div class="weights-right">
+                <div class="weight" data-weight="10" data-side="right">10g</div>
+                <div class="weight" data-weight="20" data-side="right">20g</div>
+                <div class="weight" data-weight="30" data-side="right">30g</div>
+                <div class="weight" data-weight="40" data-side="right">40g</div>
+            </div>
+        </div>
+        
+        <div id="result-animation" class="result-animation"></div>
+    </div>
+
+    <!-- Video Overlay -->
+    <div id="video-overlay" class="video-overlay" aria-hidden="true">
+        <div class="video-dialog">
+            <button id="video-close" class="video-close" aria-label="Close Video">×</button>
+            <video id="result-video" controls playsinline></video>
+        </div>
+    </div>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html> 
